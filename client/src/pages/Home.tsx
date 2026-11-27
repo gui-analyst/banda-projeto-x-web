@@ -1,680 +1,557 @@
-
-import { useState, useEffect } from 'react';
-import { Music, Zap, Users, DollarSign, Phone, Mail, Instagram, Heart, Sparkles, ChevronDown, Play, Calendar, ArrowRight } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Mail, Instagram, Sparkles, Play, ArrowRight, ChevronDown, Music, Send, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import MobileMenu from '@/components/MobileMenu';
 import { CyberpunkIcon } from '@/components/CyberpunkIcons';
+import SmartImage from '@/components/SmartImage';
+import VideoModal from '@/components/VideoModal';
+import QuoteForm from '@/components/QuoteForm';
+import { Logo, WhatsAppIcon } from '@/components/Brand';
+import {
+  contact,
+  diferenciais,
+  emailUrl,
+  eventos,
+  galeria,
+  instagramUrl,
+  photos,
+  stats,
+  videoThumb,
+  videos,
+  whatsappLink,
+  type Video,
+} from '@/data/site';
 
-export default function Home() {
-  const [activeTab, setActiveTab] = useState('landing');
-  const [scrollY, setScrollY] = useState(0);
-  const [selectedVideo, setSelectedVideo] = useState<number | null>(null);
+const tabs = [
+  { id: 'landing', label: 'HOME', icon: Music },
+  { id: 'sobre', label: 'PROJETO X', icon: Music },
+  { id: 'diferenciais', label: 'DIFERENCIAIS', icon: Sparkles },
+  { id: 'videos', label: 'VÍDEOS', icon: Play },
+  { id: 'contato', label: 'ORÇAMENTO', icon: Send },
+] as const;
 
+type TabId = (typeof tabs)[number]['id'];
+const isTab = (v: string): v is TabId => tabs.some((t) => t.id === v);
+const tabFromHash = (): TabId => {
+  const h = window.location.hash.replace('#', '');
+  return isTab(h) ? h : 'landing';
+};
+
+/** Abas sincronizadas com a URL (#sobre, #videos…): o botão "voltar" funciona e dá pra compartilhar o link. */
+function useHashTab() {
+  const [tab, setTab] = useState<TabId>(tabFromHash);
   useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onHash = () => setTab(tabFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
-
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeTab]);
+    const label = tabs.find((t) => t.id === tab)?.label;
+    document.title = tab === 'landing' ? 'Banda Projeto X - O Espetáculo da Sua Vida' : `${label} | Banda Projeto X`;
+  }, [tab]);
+  const go = useCallback((id: TabId) => {
+    if (id === 'landing') {
+      history.pushState(null, '', window.location.pathname);
+      setTab('landing');
+    } else {
+      window.location.hash = id;
+    }
+  }, []);
+  return [tab, go] as const;
+}
 
-  const tabs = [
-    { id: 'landing', label: 'HOME', icon: Music },
-    { id: 'sobre', label: 'PROJETO X', icon: Music },
-    { id: 'diferenciais', label: 'DIFERENCIAIS', icon: Sparkles },
-    { id: 'videos', label: 'VÍDEOS', icon: Play },
-  ];
+function SectionTitle({ children, tone = 'dark', center = false }: { children: React.ReactNode; tone?: 'dark' | 'light' | 'red'; center?: boolean }) {
+  const text = tone === 'light' ? 'text-black' : 'text-white';
+  const bar = tone === 'red' ? 'bg-white' : 'bg-[#FF2E4A]';
+  return (
+    <div className={center ? 'text-center' : ''}>
+      <h2 className={`text-3xl md:text-5xl font-bold display-font ${text} mb-4 leading-tight`}>{children}</h2>
+      <div className={`w-24 h-1 ${bar} rounded ${center ? 'mx-auto' : ''}`} />
+    </div>
+  );
+}
 
-  const whatsappNumber = '5516992277417';
-  const whatsappMessage = 'Olá, acabei de visitar o site e gostaria de contratar a banda para o meu evento';
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
-  const instagramUrl = 'https://instagram.com/projetoxbanda';
-  const emailAddress = 'contatoprojetoxbanda@gmail.com';
-  const emailUrl = `mailto:${emailAddress}`;
+function MoreLink({ onClick, children, tone = 'dark' }: { onClick: () => void; children: React.ReactNode; tone?: 'dark' | 'light' | 'red' }) {
+  const c =
+    tone === 'light'
+      ? 'text-black hover:text-[#FF2E4A] border-black/20 hover:border-[#FF2E4A]'
+      : tone === 'red'
+        ? 'text-white hover:text-black border-white/40 hover:border-black'
+        : 'text-white hover:text-[#FF2E4A] border-white/20 hover:border-[#FF2E4A]';
+  return (
+    <button
+      onClick={onClick}
+      className={`group inline-flex items-center gap-2 self-start md:self-end whitespace-nowrap rounded-full border px-5 py-2 text-xs md:text-sm font-bold display-font transition-colors duration-300 ${c}`}
+    >
+      {children} <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+    </button>
+  );
+}
 
-  const stats = [
-    { number: '2023/2024', label: 'Melhor Banda do Ano' },
-    { number: '500+', label: 'Eventos Realizados' },
-    { number: '10K+', label: 'Convidados Felizes' },
-    { number: '100%', label: 'Satisfação Garantida' },
-  ];
+function VideoCard({ video, onPlay, tone = 'red', large = false }: { video: Video; onPlay: (v: Video) => void; tone?: 'red' | 'dark'; large?: boolean }) {
+  return (
+    <button onClick={() => onPlay(video)} className="group text-left w-full reveal" aria-label={`Assistir: ${video.title}`}>
+      <div className={`relative overflow-hidden rounded-xl border-2 ${tone === 'red' ? 'border-white/25 group-hover:border-white' : 'border-[#FF2E4A]/30 group-hover:border-[#FF2E4A]'} transition-colors duration-300 shadow-xl`}>
+        <SmartImage src={videoThumb(video.id)} alt={video.title} className="w-full aspect-video object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="aspect-video" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20 flex items-center justify-center">
+          <span className={`${large ? 'w-20 h-20' : 'w-14 h-14 md:w-16 md:h-16'} rounded-full bg-[#FF2E4A] text-white flex items-center justify-center shadow-[0_0_30px_rgba(255,46,74,0.7)] transition-transform duration-300 group-hover:scale-110`}>
+            <Play className={`${large ? 'w-9 h-9' : 'w-6 h-6 md:w-7 md:h-7'} fill-current ml-1`} />
+          </span>
+        </div>
+      </div>
+      <h3 className={`${large ? 'text-lg md:text-2xl' : 'text-sm md:text-base'} font-bold text-white mt-3 line-clamp-2 transition-colors ${tone === 'red' ? 'group-hover:text-black' : 'group-hover:text-[#FF2E4A]'}`}>
+        {video.title}
+      </h3>
+    </button>
+  );
+}
 
-  const diferenciais = [
-    {
-      title: 'Violada X',
-      description: 'Um momento para reviver as músicas sertanejas de raiz que fizeram sucesso, com um violeiro de alta performance tocando junto com a banda.',
-      icon: 'VioladaX',
-      image: '/assets/violada-x.jpeg',
-    },
-    {
-      title: 'Dançarino X',
-      description: 'Dançarino com máscara de LED neon que interage com o público, criando momentos memoráveis e cheios de energia.',
-      icon: 'DancadorX',
-      image: 'https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/pasted_file_ltDcta_WhatsAppImage2026-03-16at19.51.49_b816d57a.webp',
-    },
-    {
-      title: 'Bazuka de CO2',
-      description: 'Efeitos visuais impressionantes com CO2 que criam uma atmosfera cinematográfica durante os momentos especiais.',
-      icon: 'CO2',
-      image: 'https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/WhatsApp Image 2026-03-16 at 19.51.48 (2)_152d62ae.jpeg',
-    },
-    {
-      title: 'Shots de Bebida',
-      description: 'Interação com noivos e convidados, tomando shots de uma maneira empolgante e divertida.',
-      icon: 'Shot',
-      image: '/assets/shots-de-bebida.jpeg',
-    },
-    {
-      title: 'Óculos X',
-      description: 'Acessórios especiais que tornam cada momento ainda mais marcante e divertido para os convidados.',
-      icon: 'OculosX',
-      image: 'https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/pasted_file_ykPx4Z_WhatsAppImage2026-03-16at19.51.49(3)_88ff815e.webp',
-    },
-  ];
+function DiferencialCard({ d, compact = false }: { d: (typeof diferenciais)[number]; compact?: boolean }) {
+  return (
+    <article className="group reveal overflow-hidden rounded-2xl bg-white border border-black/10 shadow-sm hover:shadow-[0_20px_50px_-15px_rgba(255,46,74,0.45)] hover:-translate-y-1 transition-all duration-300">
+      <div className={`relative ${compact ? 'h-48 md:h-56' : 'h-56 md:h-72'} overflow-hidden bg-black`}>
+        <SmartImage src={d.image} alt={d.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="w-full h-full" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+        <span className="absolute left-4 bottom-4 w-11 h-11 rounded-full bg-black/70 backdrop-blur text-[#FF2E4A] p-2 border border-[#FF2E4A]/50">
+          <CyberpunkIcon name={d.icon} className="w-full h-full" />
+        </span>
+      </div>
+      <div className="p-5 md:p-6">
+        <h3 className="text-xl md:text-2xl font-bold text-[#FF2E4A] display-font mb-2">{d.title}</h3>
+        <p className={`text-sm md:text-base text-neutral-700 leading-relaxed ${compact ? 'line-clamp-2' : ''}`}>{d.description}</p>
+      </div>
+    </article>
+  );
+}
 
-  const videos = [
-    {
-      id: 1,
-      title: 'PROJETO X - Documentário (Gravação Videoclipes)',
-      thumbnail: 'https://img.youtube.com/vi/v5TYzZS9Yyc/maxresdefault.jpg',
-      embedUrl: 'https://www.youtube.com/embed/v5TYzZS9Yyc',
-    },
-    {
-      id: 2,
-      title: 'PROJETO X - Baile Funk',
-      thumbnail: 'https://img.youtube.com/vi/eIt_3LZOOwU/maxresdefault.jpg',
-      embedUrl: 'https://www.youtube.com/embed/eIt_3LZOOwU',
-    },
-    {
-      id: 3,
-      title: 'PROJETO X - P do Pecado / Livin\'La Vida Loca / Quero Chiclete',
-      thumbnail: 'https://img.youtube.com/vi/wBx8TFeN7gU/maxresdefault.jpg',
-      embedUrl: 'https://www.youtube.com/embed/wBx8TFeN7gU',
-    },
-    {
-      id: 4,
-      title: 'Projeto X - Festa Animada',
-      thumbnail: 'https://img.youtube.com/vi/kiis8llcQVY/maxresdefault.jpg',
-      embedUrl: 'https://www.youtube.com/embed/kiis8llcQVY',
-    },
-    {
-      id: 5,
-      title: 'Banda Projeto X - Show Completo',
-      thumbnail: 'https://img.youtube.com/vi/YQL5VoCSWIc/maxresdefault.jpg',
-      embedUrl: 'https://www.youtube.com/embed/YQL5VoCSWIc',
-    },
-  ];
-
-  const upcomingShows = [
-    {
-      id: 1,
-      date: '2026-04-10',
-      day: 'Sexta',
-      time: '22:00',
-      event: 'Casamento - Marina & Lucas',
-      location: 'Salao Eventos Franca',
-      city: 'Franca, SP',
-      status: 'Confirmado',
-    },
-    {
-      id: 2,
-      date: '2026-04-18',
-      day: 'Sabado',
-      time: '20:00',
-      event: 'Formatura - Turma 2026',
-      location: 'Clube Recreativo',
-      city: 'Ribeirao Preto, SP',
-      status: 'Confirmado',
-    },
-    {
-      id: 3,
-      date: '2026-05-02',
-      day: 'Sabado',
-      time: '21:00',
-      event: 'Festa de 15 Anos - Sofia',
-      location: 'Espaco Eventos Premium',
-      city: 'Franca, SP',
-      status: 'Confirmado',
-    },
-    {
-      id: 4,
-      date: '2026-05-16',
-      day: 'Sabado',
-      time: '22:00',
-      event: 'Confraternizacao Empresarial',
-      location: 'Hotel Grand Plaza',
-      city: 'Sao Paulo, SP',
-      status: 'Confirmado',
-    },
-    {
-      id: 5,
-      date: '2026-06-05',
-      day: 'Sexta',
-      time: '20:30',
-      event: 'Casamento - Joao & Amanda',
-      location: 'Salao Eventos Franca',
-      city: 'Franca, SP',
-      status: 'Confirmado',
-    },
-  ];
+function Gallery() {
+  const [open, setOpen] = useState<number | null>(null);
+  const n = galeria.length;
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(null);
+      if (e.key === 'ArrowRight') setOpen((i) => (i! + 1) % n);
+      if (e.key === 'ArrowLeft') setOpen((i) => (i! - 1 + n) % n);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, n]);
 
   return (
-    <div className="hexagon-bg min-h-screen">
-      {/* Mobile Menu */}
-      <MobileMenu tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
-
-      {/* Navigation Header */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-black/80 backdrop-blur-md border-b border-[#FF2E4A]/20">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <button 
-            onClick={() => {
-              setActiveTab('landing');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
+    <>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4">
+        {galeria.map((g, i) => (
+          <button
+            key={i}
+            onClick={() => setOpen(i)}
+            className={`group relative overflow-hidden rounded-xl bg-neutral-900 reveal ${i === 0 ? 'md:col-span-2 md:row-span-2' : ''}`}
+            aria-label={`Ampliar foto: ${g.alt}`}
           >
-            <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/logo_b9698840.webp" alt="Projeto X" className="h-12 md:h-14 w-auto" />
+            <SmartImage src={g.src} alt={g.alt} className="w-full h-full aspect-square object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="w-full h-full aspect-square" />
+            <span className="absolute inset-0 ring-1 ring-inset ring-white/10 group-hover:ring-[#FF2E4A] rounded-xl transition" />
           </button>
-          <nav className="hidden md:flex gap-6 items-center">
+        ))}
+      </div>
+      {open !== null && (
+        <div className="fixed inset-0 z-[60] bg-black/95 flex items-center justify-center p-4 modal-in" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
+          <button className="absolute top-4 right-4 w-11 h-11 rounded-full border border-white/30 text-white hover:bg-[#FF2E4A] flex items-center justify-center" aria-label="Fechar">
+            <X className="w-5 h-5" />
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + n) % n); }} className="absolute left-2 md:left-6 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-[#FF2E4A] flex items-center justify-center" aria-label="Foto anterior">
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <div onClick={(e) => e.stopPropagation()} className="max-w-5xl w-full">
+            <SmartImage src={galeria[open].src} alt={galeria[open].alt} loading="eager" className="max-h-[80vh] w-auto mx-auto rounded-lg object-contain" fallbackClassName="w-full aspect-video rounded-lg" />
+            <p className="text-center text-white/70 text-sm mt-3">{galeria[open].alt} · {open + 1}/{n}</p>
+          </div>
+          <button onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % n); }} className="absolute right-2 md:right-6 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-[#FF2E4A] flex items-center justify-center" aria-label="Próxima foto">
+            <ChevronRight className="w-6 h-6" />
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Revela elementos .reveal quando entram na tela. */
+function useReveal(dep: unknown) {
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-visible');
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [dep]);
+}
+
+export default function Home() {
+  const [activeTab, go] = useHashTab();
+  const [video, setVideo] = useState<Video | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const closeVideo = useCallback(() => setVideo(null), []);
+  const whatsappUrl = whatsappLink();
+
+  useReveal(activeTab);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const section = 'relative w-full py-20 md:py-28 px-4 overflow-hidden';
+
+  return (
+    <div className="min-h-screen bg-black text-white overflow-x-hidden">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:bg-white focus:text-black focus:px-4 focus:py-2 focus:rounded">
+        Pular para o conteúdo
+      </a>
+
+      <MobileMenu tabs={[...tabs]} activeTab={activeTab} onTabChange={(id) => go(id as TabId)} whatsappUrl={whatsappUrl} />
+
+      {/* Header */}
+      <header className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${scrolled || activeTab !== 'landing' ? 'bg-black/85 backdrop-blur-md border-b border-[#FF2E4A]/20 py-2' : 'bg-gradient-to-b from-black/70 to-transparent py-4'}`}>
+        <div className="container mx-auto px-4 flex items-center justify-between">
+          <button onClick={() => go('landing')} className="hover:opacity-80 transition-opacity" aria-label="Ir para o início">
+            <Logo size="md" />
+          </button>
+          <nav className="hidden md:flex gap-7 items-center" aria-label="Principal">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`text-xs font-bold transition-all duration-300 display-font ${
-                  activeTab === tab.id
-                    ? 'text-[#FF2E4A] text-glow'
-                    : 'text-white hover:text-[#FF2E4A]'
-                }`}
+                onClick={() => go(tab.id)}
+                aria-current={activeTab === tab.id ? 'page' : undefined}
+                className={`nav-link text-xs lg:text-sm font-bold display-font transition-colors duration-300 ${activeTab === tab.id ? 'text-[#FF2E4A] is-active' : 'text-white hover:text-[#FF2E4A]'}`}
               >
                 {tab.label}
               </button>
             ))}
-            <button
-              onClick={() => window.open(whatsappUrl, '_blank')}
-              className="btn-primary text-xs md:text-sm"
-            >
-              CONTRATAR
-            </button>
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-primary text-xs lg:text-sm inline-flex items-center gap-2 rounded-full">
+              <WhatsAppIcon className="w-4 h-4" /> CONTRATAR
+            </a>
           </nav>
         </div>
       </header>
 
-      {/* LANDING PAGE - Home */}
-      {activeTab === 'landing' && (
-        <div>
-          {/* Hero Section */}
-          <section className="relative w-full h-screen flex items-center justify-center overflow-hidden" style={{ marginTop: '-96px', paddingTop: '96px' }}>
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage: 'url(https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/Notes_260313_004739_dfe_4d696c27.png)',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                backgroundRepeat: 'no-repeat',
-                backgroundAttachment: 'fixed',
-                width: '100%',
-                height: '100%',
-                transform: `translateY(${scrollY * 0.5}px)`,
-              }}
-            />
-            <div className="absolute inset-0 bg-black/50" />
+      <main id="conteudo" key={activeTab} className="tab-enter">
+        {/* ============ HOME ============ */}
+        {activeTab === 'landing' && (
+          <>
+            <section className="relative min-h-[100svh] flex items-center justify-center overflow-hidden">
+              <SmartImage src={photos.hero} alt="" loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover hero-zoom" fallbackClassName="absolute inset-0 hero-fallback" fallbackLabel="" />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black" />
+              <div className="absolute inset-0 hero-glow" aria-hidden="true" />
+              <div className="absolute inset-0 hero-scanlines" aria-hidden="true" />
 
-            {/* Animated Background Elements */}
-            <div className="absolute top-20 left-10 w-32 h-32 border-2 border-[#FF2E4A]/30 rounded-full animate-pulse scale-pulse" />
-            <div className="absolute bottom-20 right-10 w-48 h-48 border-2 border-[#FF2E4A]/20 rounded-full animate-pulse scale-pulse" style={{ animationDelay: '1s' }} />
-            <div className="absolute top-1/2 right-20 w-24 h-24 border-2 border-[#FF2E4A]/20 rounded-full" style={{ animation: 'pulse-glow 3s ease-in-out infinite' }} />
-
-            <div className="relative z-10 text-center px-4 max-w-4xl">
-              <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/logo_b9698840.webp" alt="Projeto X" className="h-32 md:h-48 w-auto mb-8 slide-in-left mx-auto" />
-              <p className="text-xl md:text-2xl text-white mb-8 fade-in-up mx-auto">
-                O Espetáculo da Sua Vida
-              </p>
-              <button
-                onClick={() => setActiveTab('sobre')}
-                className="btn-pulse-glow fade-in-up inline-block"
-                style={{ animationDelay: '0.4s' }}
-              >
-                SOLICITAR ORÇAMENTO
-              </button>
-            </div>
-          </section>
-
-          {/* Main Content Container - Full Screen Sections */}
-          {/* Preview: Projeto X - PRETO */}
-          <section className="w-screen relative left-1/2 right-1/2 -mx-[50vw] py-20 px-4 md:px-12 fade-in-up" style={{ backgroundColor: '#000000' }}>
-            <div className="container mx-auto">
-                  <div className="flex flex-col md:flex-row gap-12 items-start">
-                    <div className="flex-1 space-y-6">
-                      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 md:gap-12">
-                        <div className="flex-1 min-w-0">
-                          <h2 className="text-2xl md:text-5xl font-bold display-font text-white mb-4 glow-text leading-tight">
-                            O PROJETO X
-                          </h2>
-                          <div className="w-24 h-1 bg-[#FF2E4A] rounded" />
-                        </div>
-                        <button
-                          onClick={() => setActiveTab('sobre')}
-                          className="text-white hover:text-[#FF2E4A] font-bold display-font text-xs md:text-base inline-flex items-center gap-2 group transition-colors duration-300 whitespace-nowrap flex-shrink-0 hover:border-b-2 hover:border-[#FF2E4A] pb-1 md:mt-0 mt-2 md:absolute md:top-8 md:right-12"
-                        >
-                          VER MAIS <ArrowRight className="w-3 h-3 md:w-4 md:h-4 group-hover:translate-x-1 transition-all duration-300" />
-                        </button>
-                      </div>
-                      <div className="space-y-4">
-                        <p className="text-base md:text-lg text-white leading-relaxed">
-                          Somos a <span className="text-[#FF2E4A] font-bold">Banda Projeto X</span>, uma das maiores referências do Brasil em casamentos, formaturas, confraternizações e festas de 15 anos.
-                        </p>
-                        <p className="text-base md:text-lg text-white leading-relaxed">
-                          Vencedores do prêmio de <span className="text-[#FF2E4A] font-bold">Melhor Banda 2023/2024</span>, somos reconhecidos por entregar um espetáculo completo, com energia do começo ao fim, sem pausas.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex-1 flex flex-col items-center">
-                      <div className="relative h-64 md:h-80 w-full rounded-lg overflow-hidden border-2 border-[#FF2E4A]/50 hover:border-[#FF2E4A] transition-all duration-300 neon-border">
-                        <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/WhatsApp Image 2026-03-16 at 19.51.47_8dabee25.jpeg" alt="Projeto X" className="w-full h-full object-cover" />
-                      </div>
-                    </div>
-                  </div>
-            </div>
-          </section>
-
-          {/* Preview: Diferenciais - BRANCO */}
-          <section className="w-screen relative left-1/2 right-1/2 -mx-[50vw] py-20 px-4 md:px-12 fade-in-up" style={{ backgroundColor: '#FFFFFF' }}>
-            <div className="container mx-auto">
-                  <div className="flex flex-col gap-8">
-                    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 md:gap-12 relative">
-                      <div className="flex-1 min-w-0">
-                        <h2 className="text-2xl md:text-5xl font-bold display-font text-black mb-4 leading-tight" style={{ textShadow: 'none' }}>
-                          NOSSOS DIFERENCIAIS
-                        </h2>
-                        <div className="w-24 h-1 bg-[#FF2E4A] rounded" />
-                      </div>
-                      <button
-                        onClick={() => setActiveTab('diferenciais')}
-                        className="text-black hover:text-[#FF2E4A] font-bold display-font text-xs md:text-base inline-flex items-center gap-2 group transition-colors duration-300 whitespace-nowrap flex-shrink-0 hover:border-b-2 hover:border-[#FF2E4A] pb-1 md:mt-0 mt-2 md:absolute md:top-0 md:right-0"
-                      >
-                        VER TODOS <ArrowRight className="w-3 h-3 md:w-4 md:h-4 group-hover:translate-x-1 transition-all duration-300" />
-                      </button>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-4 md:gap-6">
-                      {diferenciais.slice(0, 2).map((diferencial, idx) => (
-                        <div
-                          key={idx}
-                          className="group fade-in-up overflow-hidden rounded-lg border border-[#FF2E4A]/30 hover:border-[#FF2E4A] transition-all duration-300"
-                          style={{ animationDelay: `${idx * 0.1}s` }}
-                        >
-                          <div className="relative h-40 md:h-48 overflow-hidden bg-black/60">
-                            <img
-                              src={diferencial.image}
-                              alt={diferencial.title}
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                            />
-                          </div>
-                          <div className="p-4 md:p-6 bg-white group-hover:bg-gray-100 transition-all duration-300">
-                            <h3 className="text-lg md:text-xl font-bold text-[#FF2E4A] display-font mb-2">
-                              {diferencial.title}
-                            </h3>
-                            <p className="text-xs md:text-sm text-black line-clamp-2">
-                              {diferencial.description}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-            </div>
-          </section>
-
-          {/* Preview: Vídeos - VERMELHO */}
-          <section className="w-screen relative left-1/2 right-1/2 -mx-[50vw] py-20 px-4 md:px-12 fade-in-up" style={{ backgroundColor: '#FF2E4A' }}>
-            <div className="container mx-auto">
-                  <div className="flex flex-col gap-8">
-                    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 md:gap-12 relative">
-                      <div className="flex-1 min-w-0">
-                        <h2 className="text-2xl md:text-5xl font-bold display-font text-white mb-4 leading-tight" style={{ textShadow: 'none' }}>
-                          MELHORES MOMENTOS
-                        </h2>
-                        <div className="w-24 h-1 bg-white rounded" />
-                      </div>
-                      <button
-                        onClick={() => setActiveTab('videos')}
-                        className="text-white hover:text-black font-bold display-font text-xs md:text-base inline-flex items-center gap-2 group transition-colors duration-300 whitespace-nowrap flex-shrink-0 hover:border-b-2 hover:border-black pb-1 md:mt-0 mt-2 md:absolute md:top-0 md:right-0"
-                      >
-                        VER TODOS <ArrowRight className="w-3 h-3 md:w-4 md:h-4 group-hover:translate-x-1 transition-all duration-300" />
-                      </button>
-                    </div>
-
-                    <div className="grid md:grid-cols-3 gap-4 md:gap-6">
-                      {videos.slice(0, 3).map((video, idx) => (
-                        <div
-                          key={video.id}
-                          className="group cursor-pointer fade-in-up"
-                          style={{ animationDelay: `${idx * 0.1}s` }}
-                        >
-                          <button
-                            onClick={() => setSelectedVideo(video.id)}
-                            className="w-full relative overflow-hidden rounded-lg border border-[#FF2E4A]/30 hover:border-[#FF2E4A] transition-all duration-300 bg-transparent cursor-pointer"
-                          >
-                            <img
-                              src={video.thumbnail}
-                              alt={video.title}
-                              className="w-full aspect-video object-cover group-hover:scale-110 transition-transform duration-300"
-                            />
-                            <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
-                              <div className="w-12 md:w-16 h-12 md:h-16 rounded-full border-2 border-[#FF2E4A] flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                <Play className="w-6 md:w-8 h-6 md:h-8 text-[#FF2E4A] fill-current" />
-                              </div>
-                            </div>
-                          </button>
-                          <h3 className="text-sm md:text-base font-bold text-white mt-2 md:mt-3 group-hover:text-black transition-colors line-clamp-2">
-                            {video.title}
-                          </h3>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Video Modal for Landing */}
-                  {selectedVideo && (activeTab === 'landing' || true) && (
-                    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={() => setSelectedVideo(null)}>
-                      <div className="relative w-full max-w-4xl aspect-video bg-black rounded-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                        <iframe
-                          width="100%"
-                          height="100%"
-                          src={videos.find((v) => v.id === selectedVideo)?.embedUrl}
-                          title="Video"
-                          frameBorder="0"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                        <button
-                          onClick={() => setSelectedVideo(null)}
-                          className="absolute top-4 right-4 text-white bg-black/50 hover:bg-black/80 rounded-full p-2 transition-all"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    </div>
-                  )}
-            </div>
-          </section>
-
-
-
-          {/* CTA Final - BRANCO */}
-          <section className="w-screen relative left-1/2 right-1/2 -mx-[50vw] text-center py-16" style={{ backgroundColor: '#FFFFFF' }}>
-            <div className="container mx-auto">
-                  <h2 className="text-3xl md:text-4xl font-bold display-font text-black mb-6" style={{ textShadow: 'none' }}>
-                    Pronto para o Espetáculo?
-                  </h2>
-                  <button
-                    onClick={() => window.open(whatsappUrl, '_blank')}
-                    className="btn-primary inline-flex items-center gap-3 group text-lg px-8 py-4 rounded-xl hover:shadow-2xl hover:-translate-y-1 active:scale-95 transition-all duration-300"
-                  >
-                    CONTRATAR AGORA <ArrowRight className="w-6 h-6 group-hover:translate-x-2 transition-all duration-300" />
+              <div className="relative z-10 text-center px-4 max-w-4xl pt-16">
+                <h1 className="sr-only">Banda Projeto X</h1>
+                <Logo size="xl" className="mx-auto mb-6 hero-logo" />
+                <p className="text-lg md:text-2xl text-white/90 mb-3 fade-in-up font-light tracking-wide">O Espetáculo da Sua Vida</p>
+                <p className="text-sm md:text-base text-white/60 mb-10 fade-in-up max-w-xl mx-auto" style={{ animationDelay: '0.15s' }}>
+                  Casamentos · Formaturas · 15 Anos · Corporativos
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center fade-in-up" style={{ animationDelay: '0.3s' }}>
+                  <button onClick={() => go('contato')} className="btn-pulse-glow inline-flex items-center justify-center gap-2">
+                    SOLICITAR ORÇAMENTO <ArrowRight className="w-5 h-5" />
                   </button>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* SOBRE Tab - PRETO */}
-      {activeTab === 'sobre' && (
-        <section className="w-screen relative left-1/2 right-1/2 -mx-[50vw] pt-24 pb-20 px-4" style={{ backgroundColor: '#000000' }}>
-          <div className="container mx-auto">
-            <div className="fade-in-up space-y-12">
-              <div className="text-center mb-12">
-                <h2 className="text-4xl md:text-5xl font-bold display-font text-white mb-4" style={{ textShadow: 'none' }}>
-                  O PROJETO X
-                </h2>
-                <div className="w-24 h-1 bg-[#FF2E4A] mx-auto rounded" />
+                  <button onClick={() => setVideo(videos[0])} className="btn-ghost inline-flex items-center justify-center gap-2">
+                    <Play className="w-5 h-5 fill-current" /> VER A BANDA AO VIVO
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-12">
-                {stats.map((stat, idx) => (
-                  <div
-                    key={idx}
-                    className="group p-4 md:p-6 rounded-lg border-2 border-[#FF2E4A]/50 bg-black/20 hover:border-[#FF2E4A] hover:bg-black/40 transition-all duration-300 text-center overflow-hidden fade-in-up"
-                    style={{ animationDelay: `${idx * 0.1}s` }}
-                  >
-                    <div className="text-xl md:text-3xl font-bold text-[#FF2E4A] mb-1 md:mb-2 display-font group-hover:scale-110 transition-transform duration-300 break-words">
-                      {stat.number}
+              <button onClick={() => window.scrollTo({ top: window.innerHeight - 60, behavior: 'smooth' })} className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/60 hover:text-[#FF2E4A] animate-bounce" aria-label="Rolar para baixo">
+                <ChevronDown className="w-8 h-8" />
+              </button>
+            </section>
+
+            {/* Faixa de números */}
+            <section className="relative border-y border-[#FF2E4A]/20 bg-gradient-to-r from-black via-[#1a0005] to-black">
+              <div className="container mx-auto grid grid-cols-2 md:grid-cols-4">
+                {stats.map((s) => (
+                  <div key={s.label} className="py-8 md:py-10 text-center reveal border-white/5 [&:not(:last-child)]:md:border-r">
+                    <div className="text-3xl md:text-5xl font-bold display-font text-[#FF2E4A] text-glow">{s.number}</div>
+                    <div className="text-xs md:text-sm text-white/70 mt-1 uppercase tracking-widest">{s.label}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Projeto X */}
+            <section className={`${section} bg-black hexagon-bg`}>
+              <div className="container mx-auto grid md:grid-cols-2 gap-12 items-center relative">
+                <div className="space-y-6 reveal">
+                  <SectionTitle>O PROJETO X</SectionTitle>
+                  <p className="text-base md:text-lg text-white/85 leading-relaxed">
+                    Somos a <span className="text-[#FF2E4A] font-bold">Banda Projeto X</span>, uma das maiores referências do Brasil em casamentos, formaturas, confraternizações e festas de 15 anos.
+                  </p>
+                  <p className="text-base md:text-lg text-white/85 leading-relaxed">
+                    Vencedores do prêmio de <span className="text-[#FF2E4A] font-bold">Melhor Banda 2023/2024</span>, somos reconhecidos por entregar um espetáculo completo, com energia do começo ao fim, sem pausas.
+                  </p>
+                  <MoreLink onClick={() => go('sobre')}>CONHEÇA A BANDA</MoreLink>
+                </div>
+                <div className="relative reveal">
+                  <div className="absolute -inset-3 rounded-2xl bg-[#FF2E4A]/20 blur-2xl" aria-hidden="true" />
+                  <SmartImage src={photos.sobre} alt="Banda Projeto X no palco" className="relative w-full h-72 md:h-[26rem] object-cover rounded-2xl border border-[#FF2E4A]/50" fallbackClassName="relative w-full h-72 md:h-[26rem] rounded-2xl" />
+                </div>
+              </div>
+            </section>
+
+            {/* Diferenciais */}
+            <section className={`${section} bg-neutral-50`}>
+              <div className="container mx-auto">
+                <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+                  <SectionTitle tone="light">NOSSOS DIFERENCIAIS</SectionTitle>
+                  <MoreLink tone="light" onClick={() => go('diferenciais')}>VER TODOS</MoreLink>
+                </div>
+                <div className="grid md:grid-cols-3 gap-6">
+                  {diferenciais.slice(0, 3).map((d) => (
+                    <DiferencialCard key={d.title} d={d} compact />
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Vídeos */}
+            <section className={`${section} bg-[#FF2E4A] red-texture`}>
+              <div className="container mx-auto relative">
+                <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+                  <SectionTitle tone="red">MELHORES MOMENTOS</SectionTitle>
+                  <MoreLink tone="red" onClick={() => go('videos')}>VER TODOS</MoreLink>
+                </div>
+                <div className="grid md:grid-cols-3 gap-6">
+                  {videos.slice(0, 3).map((v) => (
+                    <VideoCard key={v.id} video={v} onPlay={setVideo} />
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Eventos */}
+            <section className={`${section} bg-black`}>
+              <div className="container mx-auto">
+                <SectionTitle center>PARA O SEU EVENTO</SectionTitle>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mt-12">
+                  {eventos.map((e, i) => (
+                    <div key={e.title} className="reveal group relative rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8 hover:border-[#FF2E4A]/60 hover:bg-[#FF2E4A]/[0.06] transition-colors">
+                      <span className="absolute top-4 right-5 display-font text-5xl text-white/5 group-hover:text-[#FF2E4A]/20 transition-colors" aria-hidden="true">0{i + 1}</span>
+                      <h3 className="text-2xl font-bold display-font text-white mb-2">{e.title}</h3>
+                      <p className="text-sm text-white/65">{e.text}</p>
                     </div>
-                    <p className="text-xs md:text-sm text-white leading-tight">{stat.label}</p>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* CTA */}
+            <section className="relative py-20 md:py-24 px-4 bg-white text-center overflow-hidden">
+              <div className="container mx-auto max-w-3xl reveal">
+                <h2 className="text-3xl md:text-5xl font-bold display-font text-black mb-4">Pronto para o Espetáculo?</h2>
+                <p className="text-neutral-600 mb-8">Conte pra gente a data e o tipo do seu evento — respondemos rapidinho pelo WhatsApp.</p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button onClick={() => go('contato')} className="btn-primary inline-flex items-center justify-center gap-3 text-base md:text-lg px-8 py-4 rounded-xl">
+                    PEDIR ORÇAMENTO <ArrowRight className="w-5 h-5" />
+                  </button>
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-3 rounded-xl border-2 border-black/80 px-8 py-4 font-bold display-font text-black hover:bg-black hover:text-white transition-colors">
+                    <WhatsAppIcon className="w-5 h-5" /> FALAR AGORA
+                  </a>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* ============ PROJETO X ============ */}
+        {activeTab === 'sobre' && (
+          <section className={`${section} pt-32 bg-black hexagon-bg`}>
+            <div className="container mx-auto space-y-16 relative">
+              <SectionTitle center>O PROJETO X</SectionTitle>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                {stats.map((s) => (
+                  <div key={s.label} className="reveal p-5 md:p-6 rounded-2xl border border-[#FF2E4A]/40 bg-white/[0.03] text-center hover:border-[#FF2E4A] transition-colors">
+                    <div className="text-2xl md:text-4xl font-bold text-[#FF2E4A] display-font mb-1">{s.number}</div>
+                    <p className="text-xs md:text-sm text-white/75 leading-tight">{s.label}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div className="space-y-6 order-2 md:order-1">
-                  <p className="text-base md:text-lg text-white leading-relaxed">
+              <div className="grid md:grid-cols-2 gap-10 items-center">
+                <div className="space-y-5 order-2 md:order-1 reveal">
+                  <p className="text-base md:text-lg text-white/85 leading-relaxed">
                     Somos a <span className="text-[#FF2E4A] font-bold">Banda Projeto X</span>, uma das maiores referências do Brasil em casamentos, formaturas, confraternizações e festas de 15 anos.
                   </p>
-                  <p className="text-base md:text-lg text-white leading-relaxed">
+                  <p className="text-base md:text-lg text-white/85 leading-relaxed">
                     Vencedores do prêmio de <span className="text-[#FF2E4A] font-bold">Melhor Banda 2023/2024</span>, somos reconhecidos por entregar um espetáculo completo, com energia do começo ao fim, sem pausas.
                   </p>
-                  <p className="text-base md:text-lg text-white leading-relaxed">
-                    Muito mais que um show, um verdadeiro "espetáculo" - uma banda que eternaliza todos os momentos e realiza o sonho junto com vocês, misturando todos os estilos musicais e levando alegria por onde passa.
+                  <p className="text-base md:text-lg text-white/85 leading-relaxed">
+                    Muito mais que um show, um verdadeiro "espetáculo" — uma banda que eterniza todos os momentos e realiza o sonho junto com vocês, misturando todos os estilos musicais e levando alegria por onde passa.
                   </p>
-                  <p className="text-base md:text-lg text-white leading-relaxed">
+                  <p className="text-base md:text-lg text-white/85 leading-relaxed">
                     Um repertório eclético e super animado com números e brincadeiras que não deixam ninguém parado.
                   </p>
                 </div>
-                <div className="relative h-80 md:h-96 rounded-lg overflow-hidden border-2 border-[#FF2E4A] neon-border order-1 md:order-2 group hover:shadow-2xl transition-all duration-300" style={{ boxShadow: '0 0 30px rgba(255, 46, 74, 0.5)' }}>
-                  <div className="grid grid-cols-2 gap-1 h-full">
-                    <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/WhatsApp Image 2026-03-16 at 19.51.47_8dabee25.jpeg" alt="Show 1" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/WhatsApp Image 2026-03-16 at 19.51.48_cb459df8.jpeg" alt="Show 2" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/WhatsApp Image 2026-03-16 at 19.51.48 (2)_152d62ae.jpeg" alt="Show 3" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/pasted_file_ltDcta_WhatsAppImage2026-03-16at19.51.49_b816d57a.webp" alt="Show 4" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  </div>
+                <div className="relative order-1 md:order-2 reveal">
+                  <div className="absolute -inset-3 rounded-2xl bg-[#FF2E4A]/25 blur-2xl" aria-hidden="true" />
+                  <SmartImage src={photos.sobre} alt="Banda Projeto X ao vivo" className="relative w-full h-80 md:h-[28rem] object-cover rounded-2xl border-2 border-[#FF2E4A]" fallbackClassName="relative w-full h-80 md:h-[28rem] rounded-2xl" />
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-      )}
 
-      {/* DIFERENCIAIS Tab - BRANCO */}
-      {activeTab === 'diferenciais' && (
-        <section className="w-screen relative left-1/2 right-1/2 -mx-[50vw] pt-24 pb-20 px-4" style={{ backgroundColor: '#FFFFFF' }}>
-          <div className="container mx-auto">
-            <div className="fade-in-up space-y-12">
-              <div className="text-center mb-12">
-                <h2 className="text-4xl md:text-5xl font-bold display-font text-black mb-4" style={{ textShadow: 'none' }}>
-                  NOSSOS DIFERENCIAIS
-                </h2>
-                <div className="w-24 h-1 bg-[#FF2E4A] mx-auto rounded" />
+              <div className="space-y-8">
+                <h3 className="text-2xl md:text-3xl font-bold display-font text-white">GALERIA</h3>
+                <Gallery />
               </div>
+            </div>
+          </section>
+        )}
 
-              <div className="grid md:grid-cols-2 gap-4 md:gap-6">
-                {diferenciais.map((diferencial, idx) => (
-                  <div
-                    key={idx}
-                    className="group fade-in-up overflow-hidden rounded-lg border-2 border-[#FF2E4A]/30 hover:border-[#FF2E4A] transition-all duration-300 neon-border-hover"
-                    style={{ animationDelay: `${idx * 0.1}s` }}
-                  >
-                    <div className="relative h-56 md:h-64 overflow-hidden bg-black/60">
-                      <img
-                        src={diferencial.image}
-                        alt={diferencial.title}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    </div>
-
-                    <div className="p-4 md:p-6 bg-white group-hover:bg-gray-100 transition-all duration-300">
-                      <div className="flex items-start gap-3 mb-3">
-                        <div className="w-10 h-10 md:w-12 md:h-12 flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
-                          <CyberpunkIcon name={diferencial.icon as any} className="w-10 h-10 md:w-12 md:h-12" />
-                        </div>
-                        <h3 className="text-lg md:text-xl font-bold text-[#FF2E4A] display-font flex-grow">
-                          {diferencial.title}
-                        </h3>
-                      </div>
-                      <p className="text-xs md:text-sm text-black leading-relaxed">
-                        {diferencial.description}
-                      </p>
-                    </div>
-                  </div>
+        {/* ============ DIFERENCIAIS ============ */}
+        {activeTab === 'diferenciais' && (
+          <section className={`${section} pt-32 bg-neutral-50`}>
+            <div className="container mx-auto space-y-12">
+              <SectionTitle tone="light" center>NOSSOS DIFERENCIAIS</SectionTitle>
+              <p className="text-center text-neutral-600 max-w-2xl mx-auto -mt-4">
+                Atrações exclusivas que transformam a sua festa num show completo.
+              </p>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {diferenciais.map((d) => (
+                  <DiferencialCard key={d.title} d={d} />
                 ))}
               </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      {/* Vídeos Tab - VERMELHO */}
-      {activeTab === 'videos' && (
-        <section className="w-screen relative left-1/2 right-1/2 -mx-[50vw] pt-24 pb-20 px-4" style={{ backgroundColor: '#FF2E4A' }}>
-          <div className="container mx-auto">
-            <div className="fade-in-up space-y-12">
-              <div className="text-center mb-12">
-                <h2 className="text-4xl md:text-5xl font-bold display-font text-white mb-4" style={{ textShadow: 'none' }}>
-                  MELHORES MOMENTOS
-                </h2>
-                <div className="w-24 h-1 bg-white mx-auto rounded" />
+        {/* ============ VÍDEOS ============ */}
+        {activeTab === 'videos' && (
+          <section className={`${section} pt-32 bg-[#FF2E4A] red-texture`}>
+            <div className="container mx-auto space-y-12 relative">
+              <SectionTitle tone="red" center>MELHORES MOMENTOS</SectionTitle>
+              <div className="max-w-4xl mx-auto">
+                <VideoCard video={videos[0]} onPlay={setVideo} large />
               </div>
-
-              <div className="grid md:grid-cols-3 gap-4 md:gap-6">
-                {videos.map((video, idx) => (
-                  <div
-                    key={video.id}
-                    onClick={() => setSelectedVideo(video.id)}
-                    className="group cursor-pointer fade-in-up"
-                    style={{ animationDelay: `${idx * 0.1}s` }}
-                  >
-                    <div className="relative overflow-hidden rounded-lg border-2 border-white/30 hover:border-white transition-all duration-300">
-                      <img
-                        src={video.thumbnail}
-                        alt={video.title}
-                        className="w-full aspect-video object-cover group-hover:scale-110 transition-transform duration-300"
-                        style={{
-                          boxShadow: selectedVideo === video.id ? '0 0 30px rgba(255, 255, 255, 0.8)' : 'none',
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
-                        <div className="w-12 md:w-16 h-12 md:h-16 rounded-full border-2 border-white flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                          <Play className="w-6 md:w-8 h-6 md:h-8 text-white fill-current" />
-                        </div>
-                      </div>
-                    </div>
-                    <h3 className="text-sm md:text-base font-bold text-white mt-2 md:mt-3 group-hover:text-black transition-colors line-clamp-2">
-                      {video.title}
-                    </h3>
-                  </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {videos.slice(1).map((v) => (
+                  <VideoCard key={v.id} video={v} onPlay={setVideo} />
                 ))}
               </div>
-
-              {/* Video Modal */}
-              {selectedVideo && (
-                <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={() => setSelectedVideo(null)}>
-                  <div className="relative w-full max-w-4xl aspect-video bg-black rounded-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                    <iframe
-                      width="100%"
-                      height="100%"
-                      src={videos.find((v) => v.id === selectedVideo)?.embedUrl}
-                      title="Video"
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                    <button
-                      onClick={() => setSelectedVideo(null)}
-                      className="absolute top-4 right-4 text-white bg-black/50 hover:bg-black/80 rounded-full p-2 transition-all"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
+        {/* ============ ORÇAMENTO ============ */}
+        {activeTab === 'contato' && (
+          <section className={`${section} pt-32 bg-black hexagon-bg`}>
+            <div className="container mx-auto grid lg:grid-cols-5 gap-12 relative">
+              <div className="lg:col-span-2 space-y-6 reveal">
+                <SectionTitle>VAMOS FAZER A SUA FESTA?</SectionTitle>
+                <p className="text-white/75 text-base md:text-lg leading-relaxed">
+                  Preencha o formulário e a mensagem já sai prontinha no WhatsApp da banda. Se preferir, fale com a gente direto:
+                </p>
+                <ul className="space-y-3">
+                  <li>
+                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="contact-row">
+                      <WhatsAppIcon className="w-5 h-5 text-[#25D366]" /> {contact.whatsappDisplay}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="contact-row">
+                      <Instagram className="w-5 h-5 text-[#FF2E4A]" /> @{contact.instagramHandle}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={emailUrl} className="contact-row break-all">
+                      <Mail className="w-5 h-5 text-[#FF2E4A] shrink-0" /> {contact.email}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div className="lg:col-span-3 rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur p-6 md:p-10 shadow-[0_0_80px_-20px_rgba(255,46,74,0.4)] reveal">
+                <QuoteForm />
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
 
+      <VideoModal video={video} onClose={closeVideo} />
 
-      {/* Floating WhatsApp Button with 3D Flip */}
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="whatsapp-flip-button"
-      >
+      {/* Botão flutuante do WhatsApp */}
+      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="whatsapp-flip-button" aria-label="Falar no WhatsApp">
         <div className="flip-container">
-          {/* Front - WhatsApp Logo */}
           <div className="flip-face front">
-            <img src="https://i.ibb.co/99wDYLVT/Design-sem-nome-2.png" alt="WhatsApp" />
+            <WhatsAppIcon className="w-[62%] h-[62%] text-[#25D366]" />
           </div>
-
-          {/* Back - Projeto X Logo */}
           <div className="flip-face back">
-            <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663417961282/gHaHPi2GjbH7b7LmvcVLLu/logo_b9698840.webp" alt="Projeto X" />
+            <span className="display-font text-2xl md:text-3xl font-bold text-[#FF2E4A]">X</span>
           </div>
-
-          {/* Sparkle particles */}
           <div className="sparkle" />
           <div className="sparkle" />
           <div className="sparkle" />
           <div className="sparkle" />
-
-          {/* Flare effect */}
           <div className="flip-flare" />
-
-          {/* Orbiting sparkles */}
           <div className="orbit-sparkle" />
           <div className="orbit-sparkle" />
         </div>
       </a>
 
       {/* Footer */}
-      <footer className="bg-black/80 border-t border-[#FF2E4A]/20 py-12">
+      <footer className="bg-black border-t border-[#FF2E4A]/20 pt-14 pb-8">
         <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-3 gap-8 mb-8">
-            <div className="text-center">
-              <h3 className="text-lg font-bold text-white mb-4 display-font">REDES SOCIAIS</h3>
-              <div className="flex gap-4 justify-center">
-                <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="w-10 h-10 flex items-center justify-center rounded-full border-2 border-[#FF2E4A] hover:bg-[#FF2E4A] transition-all duration-300 group">
-                  <Instagram className="w-5 h-5 text-[#FF2E4A] group-hover:text-white transition-colors" />
+          <div className="grid md:grid-cols-3 gap-10 mb-10 text-center md:text-left">
+            <div className="space-y-4">
+              <Logo size="sm" className="mx-auto md:mx-0" />
+              <p className="text-white/55 text-sm max-w-xs mx-auto md:mx-0">O espetáculo da sua vida. Melhor Banda 2023/2024.</p>
+            </div>
+            <nav aria-label="Rodapé">
+              <h3 className="text-base font-bold text-white mb-4 display-font">NAVEGAÇÃO</h3>
+              <ul className="space-y-2 text-sm">
+                {tabs.map((t) => (
+                  <li key={t.id}>
+                    <button onClick={() => go(t.id)} className="text-white/60 hover:text-[#FF2E4A] transition-colors">
+                      {t.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div>
+              <h3 className="text-base font-bold text-white mb-4 display-font">CONTATO</h3>
+              <div className="flex gap-3 justify-center md:justify-start mb-4">
+                <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="social-btn">
+                  <Instagram className="w-5 h-5" />
                 </a>
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="w-10 h-10 flex items-center justify-center rounded-full border-2 border-[#FF2E4A] hover:bg-[#FF2E4A] transition-all duration-300">
-                  <img src="https://i.ibb.co/99wDYLVT/Design-sem-nome-2.png" alt="WhatsApp" className="w-5 h-5" />
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="social-btn">
+                  <WhatsAppIcon className="w-5 h-5" />
                 </a>
-                <a href={emailUrl} className="w-10 h-10 flex items-center justify-center rounded-full border-2 border-[#FF2E4A] hover:bg-[#FF2E4A] transition-all duration-300 group">
-                  <Mail className="w-5 h-5 text-[#FF2E4A] group-hover:text-white transition-colors" />
+                <a href={emailUrl} aria-label="E-mail" className="social-btn">
+                  <Mail className="w-5 h-5" />
                 </a>
               </div>
-            </div>
-
-            <div className="text-center">
-              <h3 className="text-lg font-bold text-white mb-4 display-font">CONTATO</h3>
-              <p className="text-gray-400 text-sm">
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF2E4A] transition-colors">
-                  +55 16 99227-7417
-                </a>
+              <p className="text-white/60 text-sm">
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF2E4A] transition-colors">{contact.whatsappDisplay}</a>
               </p>
-              <p className="text-gray-400 text-sm">
-                <a href={emailUrl} className="hover:text-[#FF2E4A] transition-colors">
-                  {emailAddress}
-                </a>
-              </p>
-            </div>
-
-            <div className="text-center">
-              <h3 className="text-lg font-bold text-white mb-4 display-font">INSTAGRAM</h3>
-              <p className="text-gray-400 text-sm">
-                <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF2E4A] transition-colors">
-                  @projetoxbanda
-                </a>
+              <p className="text-white/60 text-sm break-all">
+                <a href={emailUrl} className="hover:text-[#FF2E4A] transition-colors">{contact.email}</a>
               </p>
             </div>
           </div>
-
-          <div className="border-t border-[#FF2E4A]/20 pt-8 text-center">
-            <p className="text-gray-400 text-sm">
-              Banda Projeto X ©. Todos os direitos reservados.
-            </p>
+          <div className="border-t border-white/10 pt-6 text-center">
+            <p className="text-white/40 text-xs">© {new Date().getFullYear()} Banda Projeto X. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>

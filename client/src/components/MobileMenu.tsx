@@ -1,14 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
+import { WhatsAppIcon } from './Brand';
 
 interface MobileMenuProps {
   tabs: Array<{ id: string; label: string; icon: any }>;
   activeTab: string;
   onTabChange: (tabId: string) => void;
+  whatsappUrl: string;
 }
 
-export default function MobileMenu({ tabs, activeTab, onTabChange }: MobileMenuProps) {
+export default function MobileMenu({ tabs, activeTab, onTabChange, whatsappUrl }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
 
   const handleTabClick = (tabId: string) => {
     onTabChange(tabId);
@@ -17,58 +31,51 @@ export default function MobileMenu({ tabs, activeTab, onTabChange }: MobileMenuP
 
   return (
     <>
-      {/* Hamburger Button - Minimalist */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="md:hidden fixed top-4 right-4 z-50 flex flex-col gap-1.5 hover:opacity-80 transition-opacity duration-300 p-2"
-        aria-label="Menu"
+        className="md:hidden fixed top-4 right-4 z-50 w-11 h-11 rounded-full bg-black/60 backdrop-blur border border-[#FF2E4A]/40 flex flex-col items-center justify-center gap-1.5"
+        aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
+        aria-expanded={isOpen}
+        aria-controls="menu-mobile"
       >
         {isOpen ? (
-          <X className="w-6 h-6 text-[#FF2E4A]" />
+          <X className="w-5 h-5 text-[#FF2E4A]" />
         ) : (
           <>
-            <span className="w-6 h-0.5 bg-[#FF2E4A] rounded-full transition-all duration-300" />
-            <span className="w-6 h-0.5 bg-[#FF2E4A] rounded-full transition-all duration-300" />
-            <span className="w-6 h-0.5 bg-[#FF2E4A] rounded-full transition-all duration-300" />
+            <span className="w-5 h-0.5 bg-[#FF2E4A] rounded-full" />
+            <span className="w-5 h-0.5 bg-[#FF2E4A] rounded-full" />
+            <span className="w-5 h-0.5 bg-[#FF2E4A] rounded-full" />
           </>
         )}
       </button>
 
-      {/* Mobile Menu Overlay */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
+      <div
+        className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        onClick={() => setIsOpen(false)}
+        aria-hidden="true"
+      />
 
-      {/* Mobile Menu Panel - Premium Design */}
       <nav
-        className={`fixed top-0 right-0 h-screen w-72 bg-gradient-to-b from-black/98 to-black/95 backdrop-blur-xl z-40 md:hidden transition-transform duration-300 ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
+        id="menu-mobile"
+        aria-label="Menu"
+        aria-hidden={!isOpen}
+        inert={!isOpen ? true : undefined}
+        className={`fixed top-0 right-0 h-[100dvh] w-[min(20rem,85vw)] bg-gradient-to-b from-black to-[#14000a] border-l border-[#FF2E4A]/20 z-40 md:hidden transition-transform duration-300 flex flex-col ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
       >
-        {/* Close Button */}
-        <div className="flex justify-between items-center pt-6 px-6 pb-8 border-b border-[#FF2E4A]/20">
+        <div className="pt-6 px-6 pb-6 border-b border-[#FF2E4A]/20">
           <h2 className="text-lg font-bold text-white display-font">MENU</h2>
-          <button
-            onClick={() => setIsOpen(false)}
-            className="p-1 hover:bg-[#FF2E4A]/10 rounded-lg transition-all duration-300"
-          >
-            <X className="w-5 h-5 text-[#FF2E4A]" />
-          </button>
         </div>
 
-        {/* Menu Items */}
-        <div className="pt-6 px-6 space-y-3">
+        <div className="pt-6 px-6 space-y-3 flex-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => handleTabClick(tab.id)}
-              className={`w-full px-5 py-4 rounded-lg font-bold text-sm transition-all duration-300 display-font ${
+              aria-current={activeTab === tab.id ? 'page' : undefined}
+              className={`w-full px-5 py-4 rounded-xl font-bold text-sm text-left transition-all duration-300 display-font ${
                 activeTab === tab.id
-                  ? 'bg-[#FF2E4A] text-white shadow-lg shadow-[#FF2E4A]/50'
-                  : 'text-white hover:bg-[#FF2E4A]/10 border border-[#FF2E4A]/20 hover:border-[#FF2E4A]/40'
+                  ? 'bg-[#FF2E4A] text-white shadow-lg shadow-[#FF2E4A]/40'
+                  : 'text-white hover:bg-[#FF2E4A]/10 border border-white/10 hover:border-[#FF2E4A]/40'
               }`}
             >
               {tab.label}
@@ -76,8 +83,16 @@ export default function MobileMenu({ tabs, activeTab, onTabChange }: MobileMenuP
           ))}
         </div>
 
-        {/* Decorative Element */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FF2E4A]/5 to-transparent pointer-events-none" />
+        <div className="p-6">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] text-black font-bold display-font py-4"
+          >
+            <WhatsAppIcon className="w-5 h-5" /> CONTRATAR
+          </a>
+        </div>
       </nav>
     </>
   );
