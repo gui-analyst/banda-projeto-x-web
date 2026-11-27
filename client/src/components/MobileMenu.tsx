@@ -33,7 +33,7 @@ export default function MobileMenu({ tabs, activeTab, onTabChange, whatsappUrl }
     <>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="md:hidden fixed top-4 right-4 z-50 w-11 h-11 rounded-full bg-black/60 backdrop-blur border border-[#FF2E4A]/40 flex flex-col items-center justify-center gap-1.5"
+        className="md:hidden fixed top-4 right-4 z-[55] w-11 h-11 rounded-full bg-black/60 backdrop-blur border border-[#FF2E4A]/40 flex flex-col items-center justify-center gap-1.5"
         aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
         aria-expanded={isOpen}
         aria-controls="menu-mobile"
@@ -50,7 +50,7 @@ export default function MobileMenu({ tabs, activeTab, onTabChange, whatsappUrl }
       </button>
 
       <div
-        className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-50 md:hidden transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         onClick={() => setIsOpen(false)}
         aria-hidden="true"
       />
@@ -60,7 +60,7 @@ export default function MobileMenu({ tabs, activeTab, onTabChange, whatsappUrl }
         aria-label="Menu"
         aria-hidden={!isOpen}
         inert={!isOpen ? true : undefined}
-        className={`fixed top-0 right-0 h-[100dvh] w-[min(20rem,85vw)] bg-gradient-to-b from-black to-[#14000a] border-l border-[#FF2E4A]/20 z-40 md:hidden transition-transform duration-300 flex flex-col ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed top-0 right-0 h-[100dvh] w-[min(20rem,85vw)] bg-gradient-to-b from-black to-[#14000a] border-l border-[#FF2E4A]/20 z-50 md:hidden transition-transform duration-300 flex flex-col ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <div className="pt-6 px-6 pb-6 border-b border-[#FF2E4A]/20">
           <h2 className="text-lg font-bold text-white display-font">MENU</h2>
