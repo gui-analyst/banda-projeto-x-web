@@ -8,6 +8,8 @@ type SmartImageProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> & 
   fallbackClassName?: string;
   /** Texto do quadro de reserva (padrão: o alt). */
   fallbackLabel?: string;
+  /** Versão alternativa para telas de celular (até 767px), ex.: foto vertical. */
+  mobileSrc?: string;
 };
 
 /**
@@ -21,6 +23,7 @@ export default function SmartImage({
   fallbackClassName,
   fallbackLabel,
   loading = 'lazy',
+  mobileSrc,
   ...rest
 }: SmartImageProps) {
   const sources = Array.isArray(src) ? src : [src];
@@ -53,7 +56,7 @@ export default function SmartImage({
     );
   }
 
-  return (
+  const img = (
     <img
       {...rest}
       src={sources[index]}
@@ -65,4 +68,14 @@ export default function SmartImage({
       onError={() => setIndex((i) => i + 1)}
     />
   );
+
+  if (mobileSrc && index === 0) {
+    return (
+      <picture>
+        <source media="(max-width: 767px)" srcSet={mobileSrc} />
+        {img}
+      </picture>
+    );
+  }
+  return img;
 }

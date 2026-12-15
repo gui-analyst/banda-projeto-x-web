@@ -31,23 +31,43 @@ export const asset = (file: string) => `${import.meta.env.BASE_URL}assets/${file
  * um quadro estilizado com a marca — nunca um ícone de imagem quebrada.
  */
 export const photos = {
+  /** Logo oficial empilhado (capa). */
   logo: asset('logo.webp'),
-  hero: [asset('hero.jpg'), asset('violada-x.jpeg')],
-  sobre: [asset('banda-1.jpg'), asset('violada-x.jpeg')],
-  violadaX: [asset('violada-x.jpeg')],
-  dancarinoX: [asset('dancarino-x.jpg')],
-  bazukaCO2: [asset('bazuka-co2.jpg')],
-  shots: [asset('shots-de-bebida.jpeg')],
-  oculosX: [asset('oculos-x.jpg')],
+  /** Logo oficial horizontal (cabeçalho e rodapé). */
+  logoHorizontal: asset('logo-horizontal.webp'),
+  /** Símbolo X (botão flutuante). */
+  logoX: asset('logo-x.webp'),
+  hero: [asset('fotos/capa.webp')],
+  /** Versão vertical da capa, usada em telas de celular. */
+  heroMobile: asset('fotos/capa-celular.webp'),
+  sobre: [asset('fotos/projeto-x.webp')],
+  violadaX: [asset('fotos/violada-x.webp')],
+  dancarinoX: [asset('fotos/dancarino-x.webp')],
+  bazukaCO2: [asset('fotos/bazuka-co2.webp')],
+  shots: [asset('fotos/shots-de-bebida.webp')],
+  oculosX: [asset('fotos/oculos-x.webp')],
 };
 
-export const galeria: { src: string[]; alt: string }[] = [
-  { src: [asset('banda-1.jpg'), asset('violada-x.jpeg')], alt: 'Banda Projeto X ao vivo' },
-  { src: [asset('banda-2.jpg'), asset('shots-de-bebida.jpeg')], alt: 'Interação com os convidados' },
-  { src: [asset('banda-3.jpg')], alt: 'Show da Banda Projeto X' },
-  { src: [asset('banda-4.jpg')], alt: 'Pista cheia em evento da Banda Projeto X' },
-  { src: [asset('dancarino-x.jpg')], alt: 'Dançarino X com máscara de LED' },
-  { src: [asset('bazuka-co2.jpg')], alt: 'Bazuka de CO2 em ação' },
+export type GaleriaItem = {
+  /** Miniatura quadrada exibida na grade. */
+  thumb: string[];
+  /** Versão maior, aberta ao clicar. */
+  full: string[];
+  alt: string;
+};
+
+const foto = (nome: string) => ({
+  thumb: [asset(`fotos/${nome}-mini.webp`)],
+  full: [asset(`fotos/${nome}.webp`)],
+});
+
+export const galeria: GaleriaItem[] = [
+  { ...foto('galeria-show-3'), alt: 'Banda Projeto X e o Dançarino X agitando a pista' },
+  { ...foto('galeria-show-2'), alt: 'Banda Projeto X ao vivo com o X iluminado' },
+  { ...foto('galeria-foguetes'), alt: 'Chuva de fogos sobre o X no palco' },
+  { ...foto('galeria-shots'), alt: 'Shots de bebida com os convidados' },
+  { ...foto('galeria-co2'), alt: 'Bazuka de CO2 em ação' },
+  { ...foto('galeria-dancarino'), alt: 'Dançarino X com a máscara de LED no palco' },
 ];
 
 export const stats = [

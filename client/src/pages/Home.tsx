@@ -146,10 +146,10 @@ function Gallery() {
           <button
             key={i}
             onClick={() => setOpen(i)}
-            className={`group relative overflow-hidden rounded-xl bg-neutral-900 reveal ${i === 0 ? 'md:col-span-2 md:row-span-2' : ''}`}
+            className={`group relative aspect-square overflow-hidden rounded-xl bg-neutral-900 reveal ${i === 0 ? 'md:col-span-2 md:row-span-2' : ''}`}
             aria-label={`Ampliar foto: ${g.alt}`}
           >
-            <SmartImage src={g.src} alt={g.alt} className="w-full h-full aspect-square object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="w-full h-full aspect-square" />
+            <SmartImage src={g.thumb} alt={g.alt} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="absolute inset-0" />
             <span className="absolute inset-0 ring-1 ring-inset ring-white/10 group-hover:ring-[#FF2E4A] rounded-xl transition" />
           </button>
         ))}
@@ -163,7 +163,7 @@ function Gallery() {
             <ChevronLeft className="w-6 h-6" />
           </button>
           <div onClick={(e) => e.stopPropagation()} className="max-w-5xl w-full">
-            <SmartImage src={galeria[open].src} alt={galeria[open].alt} loading="eager" className="max-h-[80vh] w-auto mx-auto rounded-lg object-contain" fallbackClassName="w-full aspect-video rounded-lg" />
+            <SmartImage src={galeria[open].full} alt={galeria[open].alt} loading="eager" className="max-h-[80vh] w-auto mx-auto rounded-lg object-contain" fallbackClassName="w-full aspect-video rounded-lg" />
             <p className="text-center text-white/70 text-sm mt-3">{galeria[open].alt} · {open + 1}/{n}</p>
           </div>
           <button onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % n); }} className="absolute right-2 md:right-6 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-[#FF2E4A] flex items-center justify-center" aria-label="Próxima foto">
@@ -254,7 +254,7 @@ export default function Home() {
         {activeTab === 'landing' && (
           <>
             <section className="relative min-h-[100svh] flex items-center justify-center overflow-hidden">
-              <SmartImage src={photos.hero} alt="" loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover hero-zoom" fallbackClassName="absolute inset-0 hero-fallback" fallbackLabel="" />
+              <SmartImage src={photos.hero} mobileSrc={photos.heroMobile} alt="" loading="eager" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover hero-zoom" fallbackClassName="absolute inset-0 hero-fallback" fallbackLabel="" />
               <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black" />
               <div className="absolute inset-0 hero-glow" aria-hidden="true" />
               <div className="absolute inset-0 hero-scanlines" aria-hidden="true" />
@@ -499,7 +499,7 @@ export default function Home() {
             <WhatsAppIcon className="w-[62%] h-[62%] text-[#25D366]" />
           </div>
           <div className="flip-face back">
-            <span className="display-font text-2xl md:text-3xl font-bold text-[#FF2E4A]">X</span>
+            <img src={photos.logoX} alt="" className="!w-[58%] !h-[58%]" />
           </div>
           <div className="sparkle" />
           <div className="sparkle" />

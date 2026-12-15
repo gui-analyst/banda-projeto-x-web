@@ -1,27 +1,33 @@
-# Fotos do site
+# Fotos e logos do site
 
-Todas as imagens do site ficam nesta pasta e são publicadas junto com ele
-pelo GitHub Pages. Para colocar ou trocar uma foto, salve o arquivo aqui com
-**exatamente** o nome da tabela e faça o commit. Não é preciso mexer em código.
+Todas as imagens do site ficam nesta pasta e são publicadas junto com ele pelo
+GitHub Pages. Cada arquivo já está recortado e comprimido (WebP) para o lugar
+onde aparece. Para trocar uma foto, gere uma nova versão com o mesmo nome.
+Enquanto um arquivo não existir, o site mostra um quadro com o "X" no lugar,
+nunca uma imagem quebrada.
 
-Enquanto um arquivo não existir, o site mostra no lugar dele um quadro com a
-marca "X" (ou outra foto parecida), nunca uma imagem quebrada.
+## Fotos (`fotos/`), a partir do commit "fotos site x" da branch `material`
 
-| Arquivo               | Onde aparece                                   | Tamanho sugerido |
-| --------------------- | ---------------------------------------------- | ---------------- |
-| `logo.webp`           | Topo do site, capa e rodapé (fundo transparente) | 800 px de largura, PNG/WebP transparente |
-| `hero.jpg`            | Foto de fundo da capa                          | 1920 × 1080      |
-| `banda-1.jpg`         | Seção "O Projeto X" + 1ª foto da galeria       | 1600 × 1200      |
-| `banda-2.jpg`         | Galeria                                        | 1200 × 1200      |
-| `banda-3.jpg`         | Galeria                                        | 1200 × 1200      |
-| `banda-4.jpg`         | Galeria                                        | 1200 × 1200      |
-| `dancarino-x.jpg`     | Diferencial "Dançarino X" + galeria            | 1280 × 853       |
-| `bazuka-co2.jpg`      | Diferencial "Bazuka de CO2" + galeria          | 1280 × 853       |
-| `oculos-x.jpg`        | Diferencial "Óculos X"                         | 1280 × 853       |
-| `violada-x.jpeg`      | Diferencial "Violada X" ✅ já existe           | —                |
-| `shots-de-bebida.jpeg`| Diferencial "Shots de Bebida" ✅ já existe     | —                |
+| Arquivo                        | Foto enviada         | Onde aparece                         |
+| ------------------------------ | -------------------- | ------------------------------------ |
+| `capa.webp`                    | Show 4               | Capa (computador e tablet)           |
+| `capa-celular.webp`            | Show Foguetes        | Capa (celular, até 767 px)           |
+| `og-image.jpg`                 | Show 4               | Prévia ao compartilhar o link        |
+| `projeto-x.webp`               | Show 1               | Seção "O Projeto X"                  |
+| `violada-x.webp`               | Foto Viola           | Diferencial Violada X                |
+| `dancarino-x.webp`             | Dançarino X          | Diferencial Dançarino X              |
+| `bazuka-co2.webp`              | Bazuca co2           | Diferencial Bazuka de CO2            |
+| `shots-de-bebida.webp`         | Shot bebidda         | Diferencial Shots de Bebida          |
+| `oculos-x.webp`                | Oculos e copos       | Diferencial Óculos X                 |
+| `galeria-*-mini.webp` / `.webp`| Show 3, Show 2, Show Foguetes, Shoot bebida 2, Bazuca co2, Dançarino X | Galeria (miniatura + versão ampliada) |
 
-Dica: comprima as fotos antes (ex.: https://squoosh.app) para o site abrir rápido
-no celular — o ideal é cada foto ficar abaixo de 300 KB.
+## Logos (PNGs oficiais da raiz da `main`)
 
-Os nomes e textos de cada foto ficam em `client/src/data/site.ts`.
+| Arquivo                 | Original | Onde aparece                       |
+| ----------------------- | -------- | ---------------------------------- |
+| `logo.webp`             | 03.png   | Capa                               |
+| `logo-horizontal.webp`  | 07.png   | Cabeçalho e rodapé                 |
+| `logo-x.webp`           | 15.png   | Botão flutuante do WhatsApp        |
+| `/favicon-32.png`, `/apple-touch-icon.png`, `/icon-512.png` | 15.png | Ícone da aba e da tela inicial |
+
+A ordem e as legendas da galeria ficam em `client/src/data/site.ts`.
