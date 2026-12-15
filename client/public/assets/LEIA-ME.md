@@ -25,3 +25,18 @@ Dica: comprima as fotos antes (ex.: https://squoosh.app) para o site abrir rápi
 no celular — o ideal é cada foto ficar abaixo de 300 KB.
 
 Os nomes e textos de cada foto ficam em `client/src/data/site.ts`.
+
+## Ensaio de estúdio (pasta `fotos/`)
+
+As fotos do ensaio oficial (branch `material` do repositório, arquivos `LAF_*`)
+foram recortadas e convertidas para WebP nesta pasta:
+
+| Arquivo                         | Foto original    | Onde aparece                     |
+| ------------------------------- | ---------------- | -------------------------------- |
+| `fotos/banda-reunida.webp`      | LAF_9706         | Seção "O Projeto X"              |
+| `fotos/og-image.jpg`            | LAF_9706         | Prévia ao compartilhar o link    |
+| `fotos/dancarino-x.webp`        | LAF_9727         | Diferencial "Dançarino X"        |
+| `fotos/oculos-x.webp`           | LAF_9877         | Diferencial "Óculos X"           |
+| `fotos/galeria-*.webp`          | 9709, 9722-2, 9900, 9738, 9888, 9724, 9876 | Galeria (miniatura `-mini` + versão ampliada) |
+
+Os itens da galeria e a ordem deles ficam em `client/src/data/site.ts`.

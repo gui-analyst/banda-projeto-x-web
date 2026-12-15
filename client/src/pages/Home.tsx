@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Mail, Instagram, Sparkles, Play, ArrowRight, ChevronDown, Music, Send, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import MobileMenu from '@/components/MobileMenu';
 import { CyberpunkIcon } from '@/components/CyberpunkIcons';
@@ -145,15 +146,15 @@ function Gallery() {
           <button
             key={i}
             onClick={() => setOpen(i)}
-            className={`group relative overflow-hidden rounded-xl bg-neutral-900 reveal ${i === 0 ? 'md:col-span-2 md:row-span-2' : ''}`}
+            className={`group relative overflow-hidden rounded-xl bg-neutral-900 reveal ${g.wide ? 'col-span-2 aspect-[2/1] md:aspect-auto' : 'aspect-square'} ${g.desktopOnly ? 'hidden md:block' : ''}`}
             aria-label={`Ampliar foto: ${g.alt}`}
           >
-            <SmartImage src={g.src} alt={g.alt} className="w-full h-full aspect-square object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="w-full h-full aspect-square" />
+            <SmartImage src={g.thumb} alt={g.alt} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" fallbackClassName="absolute inset-0" />
             <span className="absolute inset-0 ring-1 ring-inset ring-white/10 group-hover:ring-[#FF2E4A] rounded-xl transition" />
           </button>
         ))}
       </div>
-      {open !== null && (
+      {open !== null && createPortal(
         <div className="fixed inset-0 z-[60] bg-black/95 flex items-center justify-center p-4 modal-in" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
           <button className="absolute top-4 right-4 w-11 h-11 rounded-full border border-white/30 text-white hover:bg-[#FF2E4A] flex items-center justify-center" aria-label="Fechar">
             <X className="w-5 h-5" />
@@ -162,13 +163,14 @@ function Gallery() {
             <ChevronLeft className="w-6 h-6" />
           </button>
           <div onClick={(e) => e.stopPropagation()} className="max-w-5xl w-full">
-            <SmartImage src={galeria[open].src} alt={galeria[open].alt} loading="eager" className="max-h-[80vh] w-auto mx-auto rounded-lg object-contain" fallbackClassName="w-full aspect-video rounded-lg" />
+            <SmartImage src={galeria[open].full} alt={galeria[open].alt} loading="eager" className="max-h-[80vh] w-auto mx-auto rounded-lg object-contain" fallbackClassName="w-full aspect-video rounded-lg" />
             <p className="text-center text-white/70 text-sm mt-3">{galeria[open].alt} · {open + 1}/{n}</p>
           </div>
           <button onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % n); }} className="absolute right-2 md:right-6 w-11 h-11 rounded-full bg-white/10 text-white hover:bg-[#FF2E4A] flex items-center justify-center" aria-label="Próxima foto">
             <ChevronRight className="w-6 h-6" />
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
