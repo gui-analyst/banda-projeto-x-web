@@ -46,6 +46,12 @@ export const photos = {
   bazukaCO2: [asset('fotos/bazuka-co2.webp')],
   shots: [asset('fotos/shots-de-bebida.webp')],
   oculosX: [asset('fotos/oculos-x.webp')],
+  /** Mascote X recortado (pose apontando), usado na página 404. */
+  mascote404: asset('mascote/mascote-x-404.webp'),
+  /** Mascote X de braços abertos (Orçamento, telas grandes). */
+  mascoteOrcamento: asset('mascote/mascote-x-orcamento.webp'),
+  /** Mascote X meio corpo apontando para baixo (Orçamento, celular). */
+  mascoteOrcamentoCelular: asset('mascote/mascote-x-orcamento-celular.webp'),
 };
 
 export type GaleriaItem = {

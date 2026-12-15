@@ -458,7 +458,7 @@ export default function Home() {
         {/* ============ ORÇAMENTO ============ */}
         {activeTab === 'contato' && (
           <section className={`${section} pt-32 bg-black hexagon-bg`}>
-            <div className="container mx-auto grid lg:grid-cols-5 gap-12 relative">
+            <div className="container mx-auto grid lg:grid-cols-5 gap-12 lg:items-start relative">
               <div className="lg:col-span-2 space-y-6 reveal">
                 <SectionTitle>VAMOS FAZER A SUA FESTA?</SectionTitle>
                 <p className="text-white/75 text-base md:text-lg leading-relaxed">
@@ -481,6 +481,17 @@ export default function Home() {
                     </a>
                   </li>
                 </ul>
+                {/* Mascote X: no celular aponta para o formulário logo abaixo; no computador, de braços abertos */}
+                <picture className="block -mb-[4.25rem] lg:mb-[-7rem] pt-2 lg:pt-6 pointer-events-none select-none">
+                  <source media="(min-width: 1024px)" srcSet={photos.mascoteOrcamento} />
+                  <img
+                    src={photos.mascoteOrcamentoCelular}
+                    alt="Mascote X da banda Projeto X"
+                    loading="lazy"
+                    className="mx-auto h-56 sm:h-64 lg:h-auto lg:w-full lg:max-w-[440px] w-auto"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                </picture>
               </div>
               <div className="lg:col-span-3 rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur p-6 md:p-10 shadow-[0_0_80px_-20px_rgba(255,46,74,0.4)] reveal">
                 <QuoteForm />
