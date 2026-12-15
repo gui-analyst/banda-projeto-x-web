@@ -141,7 +141,7 @@ export default function Orcamento({ tipo, setTipo }: { tipo: Tipo; setTipo: (t: 
             alt="Mascote X da Banda Projeto X apontando para o formulário"
             loading="lazy"
             decoding="async"
-            className="pointer-events-none relative z-10 mx-auto -mb-14 block h-56 w-auto select-none drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] sm:h-64 lg:hidden"
+            className="pointer-events-none relative mx-auto -mb-16 block h-60 w-auto select-none sm:h-64 lg:hidden"
             onError={(e) => {
               e.currentTarget.style.display = 'none';
             }}
@@ -160,7 +160,7 @@ export default function Orcamento({ tipo, setTipo }: { tipo: Tipo; setTipo: (t: 
           />
           <form
             onSubmit={submit}
-            className="card relative bg-[#121111] p-5 pt-16 shadow-[0_50px_120px_-50px_rgba(238,63,62,0.55)] sm:p-8 sm:pt-16 md:p-10 md:pt-16 lg:pt-10"
+            className="card relative bg-[#121111] p-5 pt-7 shadow-[0_50px_120px_-50px_rgba(238,63,62,0.55)] sm:p-8 md:p-10 lg:pt-10"
             aria-label="Pedido de orçamento"
           >
             <ol className="mb-8 grid grid-cols-3 gap-2 border-b border-white/10 pb-6">
