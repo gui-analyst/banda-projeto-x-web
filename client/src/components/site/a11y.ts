@@ -50,3 +50,13 @@ export function useDialog(ref: RefObject<HTMLElement | null>, onClose: () => voi
     };
   }, [active, ref, opener]);
 }
+
+/** Rola até uma seção (suave, exceto com "reduzir movimento") e leva o foco do teclado junto. */
+export function scrollToSection(el: HTMLElement) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (el.id === 'inicio') window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  // como um link de âncora nativo: o próximo Tab continua a partir da seção
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+}

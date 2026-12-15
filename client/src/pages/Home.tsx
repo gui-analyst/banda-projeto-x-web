@@ -13,18 +13,33 @@ import Videos from '@/components/site/Videos';
 import XReveal from '@/components/site/XReveal';
 import XTapes from '@/components/site/XTapes';
 import { videos, type Tipo, type Video } from '@/data/site';
+import { scrollToSection } from '@/components/site/a11y';
 
 export default function Home() {
   const [video, setVideo] = useState<Video | null>(null);
   const [tipo, setTipo] = useState<Tipo>('Casamento');
   const closeVideo = useCallback(() => setVideo(null), []);
 
-  // Links antigos (#sobre, #videos, #contato…) continuam levando à seção certa.
+  // O site sempre abre no topo (mesmo vindo de um link com #contato, #galeria…)
+  // e os links internos rolam até a seção sem gravar "#seção" no endereço —
+  // assim, ao recarregar ou reabrir a aba, a página não pula para o meio.
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (!id) return;
-    const el = document.getElementById(id);
-    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
+    window.scrollTo(0, 0);
+
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a) return;
+      const id = decodeURIComponent(a.getAttribute('href')!.slice(1));
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      e.preventDefault();
+      scrollToSection(el);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
   }, []);
 
   return (

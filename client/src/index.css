@@ -116,6 +116,12 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 3px;
   }
+  /* seções que recebem foco ao navegar pelos links internos: sem contorno */
+  section[tabindex="-1"]:focus,
+  main[tabindex="-1"]:focus,
+  footer[tabindex="-1"]:focus {
+    outline: none;
+  }
   a[href],
   button:not(:disabled),
   select:not(:disabled),

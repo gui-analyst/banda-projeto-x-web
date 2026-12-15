@@ -4,7 +4,7 @@ import { ArrowUpRight, Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { contact, emailUrl, instagramUrl, nav, whatsappLink } from '@/data/site';
 import { InstagramIcon, LogoHorizontal, WhatsAppIcon, XMark } from '@/components/brand/Marks';
-import { useDialog } from './a11y';
+import { scrollToSection, useDialog } from './a11y';
 import { EASE } from './motion';
 
 const ids = ['inicio', ...nav.map((n) => n.id)];
@@ -141,9 +141,9 @@ function MenuOverlay({ onClose, active, wa }: { onClose: () => void; active: str
   useEffect(() => {
     if (target === null) return;
     const el = document.getElementById(target);
-    if (window.location.hash !== `#${target}`) history.pushState(null, '', `#${target}`);
-    requestAnimationFrame(() => el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
     onClose();
+    // depois do foco voltar ao botão do menu (fim da animação), leva-o para a seção
+    requestAnimationFrame(() => el && scrollToSection(el));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- roda uma vez por escolha
   }, [target]);
   const go = (id: string) => (e: React.MouseEvent) => {
