@@ -31,7 +31,12 @@ export const asset = (file: string) => `${import.meta.env.BASE_URL}assets/${file
  * um quadro estilizado com a marca — nunca um ícone de imagem quebrada.
  */
 export const photos = {
+  /** Logo oficial empilhado (capa). */
   logo: asset('logo.webp'),
+  /** Logo oficial horizontal (cabeçalho e rodapé). */
+  logoHorizontal: asset('logo-horizontal.webp'),
+  /** Símbolo X (botão flutuante). */
+  logoX: asset('logo-x.webp'),
   hero: [asset('hero.jpg'), asset('violada-x.jpeg')],
   sobre: [asset('fotos/banda-reunida.webp'), asset('violada-x.jpeg')],
   violadaX: [asset('violada-x.jpeg')],

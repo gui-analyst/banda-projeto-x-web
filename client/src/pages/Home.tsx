@@ -499,7 +499,7 @@ export default function Home() {
             <WhatsAppIcon className="w-[62%] h-[62%] text-[#25D366]" />
           </div>
           <div className="flip-face back">
-            <span className="display-font text-2xl md:text-3xl font-bold text-[#FF2E4A]">X</span>
+            <img src={photos.logoX} alt="" className="!w-[58%] !h-[58%]" />
           </div>
           <div className="sparkle" />
           <div className="sparkle" />
