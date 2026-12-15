@@ -132,8 +132,24 @@ function MenuOverlay({ onClose, active, wa }: { onClose: () => void; active: str
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const reduce = useReducedMotion();
-  useDialog(ref, onClose);
+  // Seção escolhida no menu. Enquanto o menu está aberto a página fica travada
+  // (overflow: hidden) e, no celular, o navegador ignora o salto da âncora.
+  // Por isso: destrava primeiro (desliga o useDialog) e só então rola até a seção.
+  const [target, setTarget] = useState<string | null>(null);
+  useDialog(ref, onClose, target === null);
   useEffect(() => closeRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if (target === null) return;
+    const el = document.getElementById(target);
+    if (window.location.hash !== `#${target}`) history.pushState(null, '', `#${target}`);
+    requestAnimationFrame(() => el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+    onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- roda uma vez por escolha
+  }, [target]);
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setTarget(id);
+  };
 
   return (
     <motion.div
@@ -152,7 +168,7 @@ function MenuOverlay({ onClose, active, wa }: { onClose: () => void; active: str
       <div className="absolute inset-x-0 top-0 h-56 bg-[radial-gradient(60%_100%_at_80%_0%,rgba(238,63,62,0.25),transparent)]" />
 
       <div className="wrap relative flex items-center justify-between pt-[1.05rem]">
-        <a href="#inicio" onClick={onClose} aria-label="Projeto X — voltar ao início">
+        <a href="#inicio" onClick={go('inicio')} aria-label="Projeto X — voltar ao início">
           <LogoHorizontal className="h-10" />
         </a>
         <button ref={closeRef} onClick={onClose} className="icon-btn !h-11 !w-11" aria-label="Fechar menu">
@@ -174,7 +190,7 @@ function MenuOverlay({ onClose, active, wa }: { onClose: () => void; active: str
             >
               <a
                 href={`#${item.id}`}
-                onClick={onClose}
+                onClick={go(item.id)}
                 aria-current={active === item.id ? 'true' : undefined}
                 className="group flex items-baseline justify-between gap-4 py-4"
               >
