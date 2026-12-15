@@ -477,7 +477,7 @@ export default function Home() {
                   </li>
                   <li>
                     <a href={emailUrl} className="contact-row break-all">
-                      <Mail className="w-5 h-5 text-[#FF2E4A] shrink-0" /> {contact.email}
+                      <Mail className="w-5 h-5 text-white shrink-0" /> {contact.email}
                     </a>
                   </li>
                 </ul>
