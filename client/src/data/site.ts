@@ -31,44 +31,23 @@ export const asset = (file: string) => `${import.meta.env.BASE_URL}assets/${file
  * um quadro estilizado com a marca — nunca um ícone de imagem quebrada.
  */
 export const photos = {
-  /** Logo oficial empilhado (capa). */
   logo: asset('logo.webp'),
-  /** Logo oficial horizontal (cabeçalho e rodapé). */
-  logoHorizontal: asset('logo-horizontal.webp'),
-  /** Símbolo X (botão flutuante). */
-  logoX: asset('logo-x.webp'),
   hero: [asset('hero.jpg'), asset('violada-x.jpeg')],
-  sobre: [asset('fotos/banda-reunida.webp'), asset('violada-x.jpeg')],
+  sobre: [asset('banda-1.jpg'), asset('violada-x.jpeg')],
   violadaX: [asset('violada-x.jpeg')],
-  dancarinoX: [asset('fotos/dancarino-x.webp')],
+  dancarinoX: [asset('dancarino-x.jpg')],
   bazukaCO2: [asset('bazuka-co2.jpg')],
   shots: [asset('shots-de-bebida.jpeg')],
-  oculosX: [asset('fotos/oculos-x.webp')],
+  oculosX: [asset('oculos-x.jpg')],
 };
 
-export type GaleriaItem = {
-  /** Miniatura exibida na grade. */
-  thumb: string[];
-  /** Versão maior, aberta ao clicar. */
-  full: string[];
-  alt: string;
-  /** Ocupa duas colunas (fotos horizontais com muita gente). */
-  wide?: boolean;
-  /** Só aparece no computador, para a grade fechar certinho no celular. */
-  desktopOnly?: boolean;
-};
-
-const foto = (nome: string) => ({ thumb: [asset(`fotos/${nome}-mini.webp`)], full: [asset(`fotos/${nome}.webp`)] });
-
-export const galeria: GaleriaItem[] = [
-  { ...foto('galeria-banda'), alt: 'Banda Projeto X reunida com os Óculos X', wide: true },
-  { ...foto('galeria-dancarino'), alt: 'Dançarino X, o mascote da banda' },
-  { ...foto('galeria-oculos'), alt: 'Integrante da banda com os Óculos X' },
-  { ...foto('galeria-lucas'), alt: 'Lucas, da Banda Projeto X' },
-  { thumb: [asset('violada-x.jpeg')], full: [asset('violada-x.jpeg')], alt: 'Banda Projeto X ao vivo' },
-  { ...foto('galeria-bracos'), alt: 'Integrante da Banda Projeto X' },
-  { ...foto('galeria-mascote'), alt: 'Dançarino X com a máscara de LED' },
-  { ...foto('galeria-retrato'), alt: 'Integrante da Banda Projeto X', desktopOnly: true },
+export const galeria: { src: string[]; alt: string }[] = [
+  { src: [asset('banda-1.jpg'), asset('violada-x.jpeg')], alt: 'Banda Projeto X ao vivo' },
+  { src: [asset('banda-2.jpg'), asset('shots-de-bebida.jpeg')], alt: 'Interação com os convidados' },
+  { src: [asset('banda-3.jpg')], alt: 'Show da Banda Projeto X' },
+  { src: [asset('banda-4.jpg')], alt: 'Pista cheia em evento da Banda Projeto X' },
+  { src: [asset('dancarino-x.jpg')], alt: 'Dançarino X com máscara de LED' },
+  { src: [asset('bazuka-co2.jpg')], alt: 'Bazuka de CO2 em ação' },
 ];
 
 export const stats = [

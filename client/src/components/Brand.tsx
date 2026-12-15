@@ -3,13 +3,12 @@ import { cn } from '@/lib/utils';
 import { photos } from '@/data/site';
 
 /**
- * Logo oficial da banda: versão empilhada na capa (`logo.webp`) e horizontal
- * no cabeçalho/rodapé (`logo-horizontal.webp`). Se o arquivo faltar, mostra
- * uma assinatura tipográfica "PROJETO X" no lugar.
+ * Logo da banda. Usa `client/public/assets/logo.webp`; enquanto o arquivo não
+ * existir, mostra uma assinatura tipográfica "PROJETO X" no lugar.
  */
 export function Logo({ className, size = 'md' }: { className?: string; size?: 'sm' | 'md' | 'xl' }) {
   const [failed, setFailed] = useState(false);
-  const heights = { sm: 'h-12', md: 'h-11 md:h-14', xl: 'h-44 md:h-64' };
+  const heights = { sm: 'h-10', md: 'h-12 md:h-14', xl: 'h-32 md:h-48' };
 
   if (failed) {
     return (
@@ -25,7 +24,7 @@ export function Logo({ className, size = 'md' }: { className?: string; size?: 's
 
   return (
     <img
-      src={size === 'xl' ? photos.logo : photos.logoHorizontal}
+      src={photos.logo}
       alt="Projeto X"
       className={cn(heights[size], 'w-auto', className)}
       onError={() => setFailed(true)}
