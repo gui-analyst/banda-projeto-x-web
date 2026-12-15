@@ -1,51 +1,62 @@
-import { useEffect } from 'react';
+import { useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { videoEmbed, type Video } from '@/data/site';
+import { useDialog } from '@/components/site/a11y';
+import { EASE } from '@/components/site/motion';
 
-export default function VideoModal({ video, onClose }: { video: Video | null; onClose: () => void }) {
-  useEffect(() => {
-    if (!video) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [video, onClose]);
+function Modal({ video, onClose }: { video: Video; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  useDialog(ref, onClose);
 
-  if (!video) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 modal-in"
+  return createPortal(
+    <motion.div
+      ref={ref}
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/92 p-4 backdrop-blur-xl md:p-8"
       role="dialog"
       aria-modal="true"
       aria-label={video.title}
       onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.25 } }}
+      transition={{ duration: 0.3 }}
     >
-      <div className="relative w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between gap-4 mb-3">
-          <h3 className="text-white text-sm md:text-lg font-bold display-font line-clamp-1">{video.title}</h3>
-          <button
-            onClick={onClose}
-            className="shrink-0 w-10 h-10 rounded-full border border-white/30 text-white hover:bg-[#FF2E4A] hover:border-[#FF2E4A] flex items-center justify-center transition-colors"
-            aria-label="Fechar vídeo"
-          >
-            <X className="w-5 h-5" />
+      <motion.div
+        className="relative w-full max-w-6xl"
+        onClick={(e) => e.stopPropagation()}
+        initial={reduce ? false : { opacity: 0, y: 40, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={
+          reduce
+            ? { opacity: 0, transition: { duration: 0.2 } }
+            : { opacity: 0, y: 24, scale: 0.98, transition: { duration: 0.25, ease: EASE } }
+        }
+        transition={{ duration: 0.6, ease: EASE }}
+      >
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <p className="display line-clamp-1 text-xl md:text-3xl">{video.title}</p>
+          <button type="button" autoFocus onClick={onClose} className="icon-btn shrink-0" aria-label="Fechar vídeo">
+            <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="aspect-video w-full overflow-hidden rounded-xl bg-black shadow-[0_0_60px_rgba(255,46,74,0.35)]">
+        <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-[0_0_120px_-20px_rgba(238,63,62,0.55)] ring-1 ring-white/10">
           <iframe
-            className="w-full h-full"
+            className="h-full w-full"
             src={videoEmbed(video.id)}
             title={video.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>,
+    document.body,
   );
+}
+
+export default function VideoModal({ video, onClose }: { video: Video | null; onClose: () => void }) {
+  return <AnimatePresence>{video && <Modal key={video.id} video={video} onClose={onClose} />}</AnimatePresence>;
 }

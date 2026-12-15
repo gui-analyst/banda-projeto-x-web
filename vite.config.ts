@@ -1,12 +1,39 @@
-import { jsxLocPlugin } from "@builder.io/vite-plugin-jsx-loc";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+/**
+ * Pré-carrega as duas fontes usadas na primeira dobra (subconjunto latino).
+ * Sem isso o texto aparece primeiro na fonte do sistema e "pula" quando a fonte chega.
+ */
+function preloadFonts(patterns: RegExp[]): Plugin {
+  return {
+    name: "preload-fonts",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(_html, ctx) {
+        if (!ctx.bundle) return [];
+        return Object.keys(ctx.bundle)
+          .filter((file) => patterns.some((re) => re.test(file)))
+          .map((file) => ({
+            tag: "link",
+            attrs: { rel: "preload", as: "font", type: "font/woff2", href: `/${file}`, crossorigin: "" },
+            injectTo: "head-prepend" as const,
+          }));
+      },
+    },
+  };
+}
 
 export default defineConfig({
   base: "/",
-  plugins: [react(), tailwindcss(), jsxLocPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    preloadFonts([/big-shoulders-display-latin-wght-normal-[\w-]+\.woff2$/, /manrope-latin-wght-normal-[\w-]+\.woff2$/]),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),

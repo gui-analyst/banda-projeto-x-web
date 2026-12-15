@@ -44,8 +44,7 @@ export default function SmartImage({
   if (index >= sources.length) {
     return (
       <div
-        role="img"
-        aria-label={alt}
+        {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
         className={cn('photo-fallback', className, fallbackClassName)}
       >
         <span className="photo-fallback-x" aria-hidden="true">X</span>
